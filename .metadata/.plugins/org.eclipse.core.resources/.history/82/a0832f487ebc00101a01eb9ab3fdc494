@@ -1,0 +1,54 @@
+package com.example.framework.pages;
+
+import com.example.framework.base.BasePage;
+import org.openqa.selenium.*;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
+public class FlightsPage extends BasePage {
+    // ====== UPDATE SELECTORS BASED ON SITE ======
+    private By sourceInput = By.cssSelector("input[name='source'], input#fromCity");
+    private By destInput = By.cssSelector("input[name='destination'], input#toCity");
+    private By datePicker = By.cssSelector(".date-picker, .depart-date");
+    private By nextMonthButton = By.cssSelector(".calendar .next, .nextMonth");
+    private By specificDay = By.xpath("//td[@data-day='%s']"); // or adapt
+    private By searchButton = By.cssSelector("button[type='submit'], .search-button");
+
+    public FlightsPage(WebDriver driver) {
+        super(driver);
+    }
+
+    public void enterSource(String src) {
+        WebElement el = wait.until(ExpectedConditions.elementToBeClickable(sourceInput));
+        el.clear();
+        el.sendKeys(src);
+        sleep(500);
+        el.sendKeys(Keys.ENTER);
+    }
+
+    public void enterDestination(String dest) {
+        WebElement el = wait.until(ExpectedConditions.elementToBeClickable(destInput));
+        el.clear();
+        el.sendKeys(dest);
+        sleep(500);
+        el.sendKeys(Keys.ENTER);
+    }
+
+    public void pickDateNextMonth(int dayOfMonth) {
+        // open datepicker
+        wait.until(ExpectedConditions.elementToBeClickable(datePicker)).click();
+        // click next month (once)
+        wait.until(ExpectedConditions.elementToBeClickable(nextMonthButton)).click();
+
+        // now select day — selector likely different; update as required
+        String xpath = String.format("//td[not(contains(@class,'disabled')) and normalize-space()='%d']", dayOfMonth);
+        By dayLocator = By.xpath(xpath);
+        wait.until(ExpectedConditions.elementToBeClickable(dayLocator)).click();
+    }
+
+    public void clickSearch() {
+        wait.until(ExpectedConditions.elementToBeClickable(searchButton)).click();
+    }
+}

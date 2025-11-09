@@ -1,0 +1,49 @@
+package com.example.framework.pages;
+
+import org.openqa.selenium.*;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import java.time.Duration;
+
+public class FlightsPage {
+    private WebDriver driver;
+
+    private By fromCityField = By.id("fromCity");
+    private By toCityField = By.id("toCity");
+    private By fromInput = By.xpath("//input[@placeholder='From']");
+    private By toInput = By.xpath("//input[@placeholder='To']");
+
+    public FlightsPage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    public void enterSource(String sourceCity) {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+        try {
+            WebElement popup = wait.until(ExpectedConditions.presenceOfElementLocated(
+                By.cssSelector("img[src*='Roadblock']")
+            ));
+            ((JavascriptExecutor) driver).executeScript("arguments[0].remove();", popup);
+            System.out.println("Popup removed successfully.");
+        } catch (Exception e) {
+            System.out.println("No popup found, continuing...");
+        }
+
+        WebElement fromField = wait.until(ExpectedConditions.elementToBeClickable(fromCityField));
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", fromField);
+
+        WebElement fromInputBox = wait.until(ExpectedConditions.elementToBeClickable(fromInput));
+        fromInputBox.sendKeys(sourceCity);
+        System.out.println("✅ Entered source city: " + sourceCity);
+    }
+
+    public void enterDestination(String destinationCity) {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+        WebElement toField = wait.until(ExpectedConditions.elementToBeClickable(toCityField));
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", toField);
+
+        WebElement toInputBox = wait.until(ExpectedConditions.elementToBeClickable(toInput));
+        toInputBox.sendKeys(destinationCity);
+        System.out.println("✅ Entered destination city: " + destinationCity);
+    }
+}

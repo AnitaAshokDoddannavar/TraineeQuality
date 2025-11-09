@@ -1,0 +1,109 @@
+package com.example.tests;
+
+import org.openqa.selenium.*;
+import org.openqa.selenium.interactions.Actions;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
+
+public class FlightsTest {
+    private WebDriver driver;
+    private WebDriverWait wait;
+    private Actions actions;
+
+    public FlightsTest(WebDriver driver) {
+        this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+        this.actions = new Actions(driver);
+    }
+
+    // Method to enter the "From" city
+    public void enterSource(String sourceCity) {
+        try {
+            // Close any popups or overlays that block the screen
+            closePopupIfPresent();
+
+            WebElement fromInput = wait.until(ExpectedConditions.elementToBeClickable(By.id("fromCity")));
+            fromInput.click();
+
+            WebElement inputBox = wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//input[@placeholder='From']")));
+            inputBox.sendKeys(sourceCity);
+
+            // Wait for dropdown suggestion and click
+            WebElement firstOption = wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//p[contains(text(),'" + sourceCity + "')]")));
+            firstOption.click();
+
+            System.out.println("✅ Entered source city: " + sourceCity);
+        } catch (Exception e) {
+            System.out.println("❌ Failed to enter source city: " + e.getMessage());
+        }
+    }
+
+    // Method to enter the "To" city
+    public void enterDestination(String destinationCity) {
+        try {
+            WebElement toInput = wait.until(ExpectedConditions.elementToBeClickable(By.id("toCity")));
+            toInput.click();
+
+            WebElement inputBox = wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//input[@placeholder='To']")));
+            inputBox.sendKeys(destinationCity);
+
+            WebElement firstOption = wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//p[contains(text(),'" + destinationCity + "')]")));
+            firstOption.click();
+
+            System.out.println("✅ Entered destination city: " + destinationCity);
+        } catch (Exception e) {
+            System.out.println("❌ Failed to enter destination city: " + e.getMessage());
+        }
+    }
+
+    // Method to select a date in the next month (day given as argument)
+    public void pickDateNextMonth(int day) {
+        try {
+            WebElement dateInput = wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//label[@for='departure']")));
+            dateInput.click();
+
+            // Click next month arrow on datepicker
+            WebElement nextMonthButton = wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//span[@aria-label='Next Month']")));
+            nextMonthButton.click();
+
+            // Select the specific day (example: 10th of next month)
+            WebElement dayElement = wait.until(ExpectedConditions.elementToBeClickable(
+                    By.xpath("//div[contains(@aria-label, '" + day + "')]")
+            ));
+            dayElement.click();
+
+            System.out.println("✅ Selected date (next month): Day " + day);
+        } catch (Exception e) {
+            System.out.println("❌ Failed to select date: " + e.getMessage());
+        }
+    }
+
+    // Method to click the Search button
+    public void clickSearch() {
+        try {
+            WebElement searchButton = wait.until(ExpectedConditions.elementToBeClickable(
+                    By.xpath("//a[contains(@class,'primaryBtn')]")
+            ));
+            searchButton.click();
+            System.out.println("✅ Clicked on the Search button");
+        } catch (Exception e) {
+            System.out.println("❌ Failed to click Search button: " + e.getMessage());
+        }
+    }
+
+    // Helper method to close popups (if any)
+    private void closePopupIfPresent() {
+        try {
+            WebElement popup = driver.findElement(By.xpath("//div[@class='overlayCrossIcon'] | //span[contains(@class,'commonModal__close')]"));
+            if (popup.isDisplayed()) {
+                popup.click();
+                System.out.println("⚡ Closed interfering popup.");
+            }
+        } catch (NoSuchElementException ignored) {
+        } catch (Exception e) {
+            System.out.println("⚠️ Popup close attempt failed: " + e.getMessage());
+        }
+    }
+}

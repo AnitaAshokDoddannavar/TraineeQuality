@@ -1,0 +1,98 @@
+package com.example.framework.pages;
+
+import com.example.framework.base.BasePage;
+import org.openqa.selenium.*;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+
+public class FlightsPage extends BasePage {
+
+	private By fromInput = By.xpath("//input[contains(@placeholder,'From')]");
+	private By toInput = By.xpath("//input[contains(@placeholder,'To')]");
+
+    private By toCity = By.id("toCity");
+    //private By toInput = By.xpath("//div[@role='combobox']//input[@placeholder='To']");
+    private By searchButton = By.xpath("//a[contains(@class,'primaryBtn')]");
+
+    public FlightsPage(WebDriver driver) {
+        super(driver);
+    }
+
+    public void enterSource(String src) {
+        try {
+            // Close login popup if present
+            closeOverlayIfPresent();
+
+            // Scroll into view just in case
+            ((JavascriptExecutor) driver).executeScript("window.scrollBy(0,200)");
+
+            // Wait for and click the 'From' field
+            WebElement from = wait.until(ExpectedConditions.elementToBeClickable(By.id("fromCity")));
+            from.click();
+
+            // Wait for the inner input field
+            WebElement input = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@placeholder='From']")));
+            input.clear();
+            input.sendKeys(src);
+
+            sleep(2000); // wait for suggestions to load
+            input.sendKeys(Keys.ARROW_DOWN);
+            input.sendKeys(Keys.ENTER);
+
+            System.out.println("✅ Entered source city: " + src);
+        } catch (Exception e) {
+            System.out.println("❌ Failed to enter source: " + e.getMessage());
+        }
+    }
+
+
+
+    public void enterDestination(String src) {
+        closeOverlayIfPresent();
+
+        WebElement from = wait.until(ExpectedConditions.elementToBeClickable(fromInput));
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", from);
+        sleep(500);
+        from.click();
+
+        WebElement input = wait.until(ExpectedConditions.visibilityOfElementLocated(fromInput));
+        input.clear();
+        input.sendKeys(src);
+        sleep(1500);
+        input.sendKeys(Keys.ARROW_DOWN);
+        input.sendKeys(Keys.ENTER);
+    }
+
+
+    public void pickDateNextMonth(int dayOfMonth) {
+        try {
+            WebElement depart = driver.findElement(By.xpath("//label[@for='departure']"));
+            depart.click();
+
+            String xpath = String.format("//div[@class='DayPicker-Month']//p[text()='%d']", dayOfMonth);
+            wait.until(ExpectedConditions.elementToBeClickable(By.xpath(xpath))).click();
+        } catch (Exception e) {
+            System.out.println("❌ Date picker not found or failed to click date: " + e.getMessage());
+        }
+    }
+
+    public void clickSearch() {
+        wait.until(ExpectedConditions.elementToBeClickable(searchButton)).click();
+    }
+
+    // 👇 helper to close MakeMyTrip login overlay
+    private void closeOverlayIfPresent() {
+        try {
+            WebElement overlay = driver.findElement(By.cssSelector("div.loginModal.displayBlock.modalLogin.lazyLoad.modalDisplay"));
+            if (overlay.isDisplayed()) {
+                WebElement closeBtn = driver.findElement(By.cssSelector("span.commonModal__close"));
+                closeBtn.click();
+                System.out.println("✅ Closed login popup");
+                sleep(1500);
+            }
+        } catch (NoSuchElementException ignored) {
+            // overlay not present
+        }
+    }
+
+    }
+

@@ -1,0 +1,109 @@
+package com.example.framework.pages;
+
+import org.openqa.selenium.*;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import java.time.Duration;
+
+/**
+ * FlightsPage - Page Object for flight search page (MakeMyTrip-style)
+ * Place this file at: src/main/java/com/example/framework/pages/FlightsPage.java
+ */
+public class FlightsPage {
+    private final WebDriver driver;
+    private final WebDriverWait wait;
+
+    public FlightsPage(WebDriver driver) {
+        this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+    }
+
+    // Locators
+    private By fromCityField = By.id("fromCity");
+    private By toCityField = By.id("toCity");
+    private By fromInput = By.xpath("//input[contains(@placeholder,'From')]");
+    private By toInput = By.xpath("//input[contains(@placeholder,'To')]");
+    private By searchButton = By.xpath("//a[contains(@class,'primaryBtn')]");
+
+    // Close ad/popup if present (Roadblock style)
+    private void closePopupIfPresent() {
+        try {
+            WebElement popup = driver.findElement(By.cssSelector("img[src*='Roadblock']"));
+            ((JavascriptExecutor) driver).executeScript("arguments[0].remove();", popup);
+            System.out.println("Popup removed.");
+            Thread.sleep(800);
+        } catch (NoSuchElementException ignored) {
+        } catch (InterruptedException ignored) {
+        }
+    }
+
+    public void enterSource(String sourceCity) {
+        try {
+            closePopupIfPresent();
+            WebElement fromField = wait.until(ExpectedConditions.elementToBeClickable(fromCityField));
+            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", fromField);
+
+            WebElement inputBox = wait.until(ExpectedConditions.visibilityOfElementLocated(fromInput));
+            inputBox.clear();
+            inputBox.sendKeys(sourceCity);
+            Thread.sleep(1200); // allow suggestions to populate
+            inputBox.sendKeys(Keys.ARROW_DOWN);
+            inputBox.sendKeys(Keys.ENTER);
+
+            System.out.println("Entered source: " + sourceCity);
+        } catch (Exception e) {
+            System.out.println("Failed to enter source: " + e.getMessage());
+        }
+    }
+
+    public void enterDestination(String destinationCity) {
+        try {
+            closePopupIfPresent();
+            WebElement toField = wait.until(ExpectedConditions.elementToBeClickable(toCityField));
+            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", toField);
+
+            WebElement inputBox = wait.until(ExpectedConditions.visibilityOfElementLocated(toInput));
+            inputBox.clear();
+            inputBox.sendKeys(destinationCity);
+            Thread.sleep(1200);
+            inputBox.sendKeys(Keys.ARROW_DOWN);
+            inputBox.sendKeys(Keys.ENTER);
+
+            System.out.println("Entered destination: " + destinationCity);
+        } catch (Exception e) {
+            System.out.println("Failed to enter destination: " + e.getMessage());
+        }
+    }
+
+    public void pickDateNextMonth(int dayOfMonth) {
+        try {
+            WebElement departLabel = wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//label[@for='departure']")));
+            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", departLabel);
+            Thread.sleep(500);
+
+            // click next month arrow once
+            try {
+                WebElement nextBtn = driver.findElement(By.xpath("//span[@aria-label='Next Month' or contains(@class,'DayPicker-NavButton--next')]"));
+                ((JavascriptExecutor) driver).executeScript("arguments[0].click();", nextBtn);
+                Thread.sleep(500);
+            } catch (NoSuchElementException ignored) {}
+
+            String xpath = String.format("//div[contains(@class,'DayPicker-Month')]//p[text()='%d']", dayOfMonth);
+            WebElement day = wait.until(ExpectedConditions.elementToBeClickable(By.xpath(xpath)));
+            day.click();
+            System.out.println("Selected day " + dayOfMonth + " next month.");
+        } catch (Exception e) {
+            System.out.println("Failed to pick date: " + e.getMessage());
+        }
+    }
+
+    public void clickSearch() {
+        try {
+            WebElement searchBtn = wait.until(ExpectedConditions.elementToBeClickable(searchButton));
+            searchBtn.click();
+            System.out.println("Clicked Search");
+        } catch (Exception e) {
+            System.out.println("Failed to click Search: " + e.getMessage());
+        }
+    }
+}

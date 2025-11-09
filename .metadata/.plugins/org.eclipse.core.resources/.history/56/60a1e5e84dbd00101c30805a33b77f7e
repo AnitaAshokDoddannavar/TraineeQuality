@@ -1,0 +1,36 @@
+package com.example.tests;
+
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.testng.annotations.AfterClass;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.Test;
+
+public class FlightsTest {
+    private WebDriver driver;
+    private FlightsPage flightsPage;
+
+    @BeforeClass
+    public void setUp() {
+        driver = new ChromeDriver();
+        driver.manage().window().maximize();
+        driver.get("https://www.makemytrip.com/flights/");
+        flightsPage = new FlightsPage(driver);
+    }
+
+    @Test
+    public void testFlightSearch() {
+        flightsPage.enterSource("Bangalore");
+        flightsPage.enterDestination("Delhi");
+        flightsPage.pickDateNextMonth(10);
+        flightsPage.clickSearch();
+        System.out.println("✅ Test executed successfully.");
+    }
+
+    @AfterClass
+    public void tearDown() {
+        if (driver != null) {
+            driver.quit();
+        }
+    }
+}

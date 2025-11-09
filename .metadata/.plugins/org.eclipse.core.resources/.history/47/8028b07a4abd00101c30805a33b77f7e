@@ -1,0 +1,74 @@
+package com.example.tests;
+
+import com.example.framework.base.DriverFactory;
+import com.example.framework.pages.HomePage;
+import com.example.framework.pages.FlightsPage;
+import com.example.framework.pages.ResultsPage;
+import com.example.framework.utils.Config;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WindowType;
+import org.testng.annotations.*;
+
+import java.time.LocalDate;
+
+public class FlightsTest {
+    private WebDriver driver;
+    private HomePage home;
+    private FlightsPage flights;
+    private ResultsPage results;
+
+    @BeforeClass
+    public void setUp() {
+        driver = DriverFactory.getDriver();
+        home = new HomePage(driver);
+        flights = new FlightsPage(driver);
+        results = new ResultsPage(driver);
+    }
+
+    @Test
+    public void searchFlights_and_printCheapestTwo_and_openGoogleTab() {
+        home.open(Config.BASE_URL);
+        home.goToFlights();
+
+        flights.enterSource("Bengaluru");     // change as needed
+        flights.enterDestination("Mumbai");   // change as needed
+
+        // pick a day of next month (example: choose day 10)
+        flights.pickDateNextMonth(10);
+
+        flights.clickSearch();
+
+        // wait for results & print cheapest two
+        results.printCheapestTwo();
+
+        // Open new tab in same session and navigate to Google
+        driver.switchTo().newWindow(WindowType.TAB);
+        driver.get("https://www.google.com");
+
+        // Additional scenario: sort by price if site has sort button or assert Google page title
+        System.out.println("Switched to new tab and navigated to Google. Title: " + driver.getTitle());
+    }
+
+    @AfterClass
+    public void tearDown() {
+        DriverFactory.quitDriver();
+    }
+    
+    @Test
+    public void flightSearchTest() {
+        driver.get(Config.BASE_URL);
+        try { Thread.sleep(4000); } catch (InterruptedException e) {} // give page time to load popup
+
+        FlightsPage flights = new FlightsPage(DriverFactory.getDriver());
+        flights.enterSource("Bangalore");
+        flights.enterDestination("Delhi");
+        flights.pickDateNextMonth(20);
+        flights.clickSearch();
+
+        try { Thread.sleep(5000); } catch (InterruptedException e) {}
+    }
+
+    
+
+
+}

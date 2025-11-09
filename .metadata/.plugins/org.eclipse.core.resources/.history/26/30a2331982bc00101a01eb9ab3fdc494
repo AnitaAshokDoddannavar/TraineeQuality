@@ -1,0 +1,50 @@
+package com.example.framework.pages;
+
+import com.example.framework.base.BasePage;
+import org.openqa.selenium.*;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
+public class FlightsPage extends BasePage {
+
+    private By fromCity = By.id("fromCity");
+    private By fromInput = By.xpath("//input[@placeholder='From']");
+    private By toCity = By.id("toCity");
+    private By toInput = By.xpath("//input[@placeholder='To']");
+    private By searchButton = By.xpath("//a[contains(@class,'primaryBtn')]");
+
+    public FlightsPage(WebDriver driver) {
+        super(driver);
+    }
+
+    public void enterSource(String src) {
+        wait.until(ExpectedConditions.elementToBeClickable(fromCity)).click();
+        WebElement input = wait.until(ExpectedConditions.elementToBeClickable(fromInput));
+        input.sendKeys(src);
+        sleep(1000);
+        input.sendKeys(Keys.ENTER);
+    }
+
+    public void enterDestination(String dest) {
+        wait.until(ExpectedConditions.elementToBeClickable(toCity)).click();
+        WebElement input = wait.until(ExpectedConditions.elementToBeClickable(toInput));
+        input.sendKeys(dest);
+        sleep(1000);
+        input.sendKeys(Keys.ENTER);
+    }
+
+    public void pickDateNextMonth(int dayOfMonth) {
+        // Click the departure field to open calendar
+        WebElement depart = driver.findElement(By.xpath("//label[@for='departure']"));
+        depart.click();
+
+        // Select a date roughly next month
+        String xpath = String.format("//div[@class='DayPicker-Month']//p[text()='%d']", dayOfMonth);
+        wait.until(ExpectedConditions.elementToBeClickable(By.xpath(xpath))).click();
+    }
+
+    public void clickSearch() {
+        wait.until(ExpectedConditions.elementToBeClickable(searchButton)).click();
+    }
+}

@@ -1,0 +1,53 @@
+package com.example.framework.pages;
+
+import com.example.framework.base.BasePage;
+import org.openqa.selenium.*;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+
+public class FlightsPage extends BasePage {
+
+    // Corrected locators based on real HTML
+    private By fromInput = By.xpath("//input[@placeholder='From']");
+    private By toInput = By.xpath("//input[@placeholder='To']");
+    private By searchButton = By.xpath("//a[contains(@class,'primaryBtn')]");
+
+    public FlightsPage(WebDriver driver) {
+        super(driver);
+    }
+
+    public void enterSource(String src) {
+        WebElement from = wait.until(ExpectedConditions.elementToBeClickable(fromInput));
+        from.click();
+        from.clear();
+        from.sendKeys(src);
+        sleep(2000); // wait for dropdown suggestions
+        from.sendKeys(Keys.ENTER);
+    }
+
+    public void enterDestination(String dest) {
+        WebElement to = wait.until(ExpectedConditions.elementToBeClickable(toInput));
+        to.click();
+        to.clear();
+        to.sendKeys(dest);
+        sleep(2000);
+        to.sendKeys(Keys.ENTER);
+    }
+
+    public void pickDateNextMonth(int dayOfMonth) {
+        try {
+            // Click the departure field to open calendar
+            WebElement depart = driver.findElement(By.xpath("//label[@for='departure']"));
+            depart.click();
+
+            // Pick the date from next month
+            String xpath = String.format("//div[@class='DayPicker-Month']//p[text()='%d']", dayOfMonth);
+            wait.until(ExpectedConditions.elementToBeClickable(By.xpath(xpath))).click();
+        } catch (Exception e) {
+            System.out.println("❌ Date picker not found or failed to click date: " + e.getMessage());
+        }
+    }
+
+    public void clickSearch() {
+        wait.until(ExpectedConditions.elementToBeClickable(searchButton)).click();
+    }
+}
